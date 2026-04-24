@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lightspeed-alertmanager-adapter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lightspeed-alertmanager-adapter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lightspeed-alertmanager-adapter
+    spec:
+      serviceAccountName: lightspeed-alertmanager-adapter
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: adapter
+          image: lightspeed-alertmanager-adapter:latest
+          ports:
+            - containerPort: 9095
+              protocol: TCP
+          env:
+            - name: NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: PORT
+              value: "9095"
+            - name: DEFAULT_WORKFLOW
+              value: alertmanager-remediation
+            - name: GITOPS_WORKFLOW
+              value: gitops-remediation
+            - name: GITOPS_ANNOTATION
+              value: argocd.argoproj.io/managed-by
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 9095
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL

@@ -1,0 +1,15 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: lightspeed-alertmanager-adapter
+rules:
+  - apiGroups: ["ols.openshift.io"]
+    resources: ["lightspeedproposals"]
+    verbs: ["create", "get", "list"]
+  - apiGroups: ["ols.openshift.io"]
+    resources: ["lightspeedproposals/status"]
+    verbs: ["update", "patch"]
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["get"]
+
